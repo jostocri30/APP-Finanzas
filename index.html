@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FiniAI — Finanzas Diarias y Retos</title>
+  <meta name="description" content="Controla tus finanzas, gana monedas y retira a Nequi. La app colombiana que convierte el dinero en un juego.">
+  <meta property="og:title" content="FiniAI — Finanzas Diarias y Retos" />
+  <meta property="og:description" content="Registra gastos, completa retos y gana recompensas reales en COP." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07090f;
+      --bg2: #0d1117;
+      --surface: #12181f;
+      --surface2: #1a2230;
+      --border: rgba(255,255,255,.07);
+      --lime: #c6f135;
+      --lime2: #a8d929;
+      --cyan: #34d6c8;
+      --coral: #ff6b6b;
+      --purple: #9b72f8;
+      --gold: #f5c842;
+      --text: #e8edf5;
+      --muted: #8a96a8;
+      --r: 18px;
+      --r2: 28px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      background-size: 200px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── TYPOGRAPHY ── */
+    h1, h2, h3, h4 { font-family: 'Syne', sans-serif; line-height: 1.1; }
+    .display {
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .display span { color: var(--lime); }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(198,241,53,.1);
+      color: var(--lime);
+      border: 1px solid rgba(198,241,53,.2);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    section { position: relative; z-index: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(7,9,15,.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.2rem;
+    }
+    .nav-logo .emoji { font-size: 1.5rem; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--lime);
+      color: #07090f;
+      font-weight: 700; font-size: .88rem;
+      border: none; border-radius: 100px;
+      padding: 10px 20px; cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--lime2); transform: scale(1.04); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+    .hero-glow-1 {
+      width: 700px; height: 700px;
+      top: -200px; right: -200px;
+      background: radial-gradient(circle, rgba(198,241,53,.15) 0%, transparent 70%);
+      animation: float1 8s ease-in-out infinite;
+    }
+    .hero-glow-2 {
+      width: 500px; height: 500px;
+      bottom: -100px; left: -100px;
+      background: radial-gradient(circle, rgba(52,214,200,.1) 0%, transparent 70%);
+      animation: float2 10s ease-in-out infinite;
+    }
+    @keyframes float1 { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+    @keyframes float2 { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(20px) scale(0.95)} }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      max-width: 520px;
+      margin: 1.2rem 0 2.4rem;
+      font-weight: 300;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--lime); color: #07090f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 1rem;
+      border: none; border-radius: 14px;
+      padding: 16px 28px; cursor: pointer; text-decoration: none;
+      transition: all .2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .btn-primary:hover::after { transform: translateX(100%); }
+    .btn-primary:hover { background: var(--lime2); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(198,241,53,.3); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600; font-size: 1rem;
+      border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 16px 28px; cursor: pointer; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.05); transform: translateY(-2px); }
+
+    .btn-store {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 14px 22px;
+      cursor: pointer; text-decoration: none;
+      transition: all .2s;
+      min-width: 190px;
+    }
+    .btn-store:hover { border-color: var(--lime); background: var(--surface2); transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+    .btn-store-icon { font-size: 2rem; line-height: 1; }
+    .btn-store-text { display: flex; flex-direction: column; }
+    .btn-store-label { font-size: .7rem; color: var(--muted); font-weight: 400; }
+    .btn-store-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+
+    /* ── PHONE MOCKUP ── */
+    .phone-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone {
+      width: 280px;
+      height: 580px;
+      background: var(--surface);
+      border-radius: 44px;
+      border: 2px solid rgba(255,255,255,.1);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.04),
+        0 40px 100px rgba(0,0,0,.7),
+        0 0 80px rgba(198,241,53,.08);
+      animation: float1 6s ease-in-out infinite;
+    }
+    .phone-notch {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 28px;
+      background: #000;
+      border-radius: 100px;
+      z-index: 10;
+    }
+    .phone-screen {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, #0d1117 0%, #07090f 100%);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .phone-header {
+      padding: 52px 16px 14px;
+      background: linear-gradient(180deg, rgba(198,241,53,.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .phone-header-row { display: flex; justify-content: space-between; align-items: center; }
+    .phone-greeting { font-size: .65rem; color: var(--muted); }
+    .phone-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .9rem; }
+    .phone-coins {
+      background: rgba(198,241,53,.12);
+      border: 1px solid rgba(198,241,53,.2);
+      border-radius: 100px; padding: 4px 10px;
+      font-size: .7rem; color: var(--lime); font-weight: 700;
+    }
+    .phone-balance {
+      margin-top: 10px;
+      font-size: .62rem; color: var(--muted);
+    }
+    .phone-amount { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--lime); }
+
+    .phone-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .phone-tab {
+      flex: 1; padding: 8px 0;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: .45rem; color: var(--muted); cursor: pointer;
+    }
+    .phone-tab.active { color: var(--lime); }
+    .phone-tab-icon { font-size: 1rem; }
+
+    .phone-content { flex: 1; padding: 12px; overflow: hidden; }
+    .phone-card {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      font-size: .65rem;
+      animation: slideIn .4s ease both;
+    }
+    .phone-card:nth-child(2) { animation-delay: .1s; }
+    .phone-card:nth-child(3) { animation-delay: .2s; }
+    .phone-card:nth-child(4) { animation-delay: .3s; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:none} }
+    .phone-card-icon { width: 32px; height: 32px; border-radius: 10px; display:flex;align-items:center;justify-content:center; font-size:1rem; flex-shrink:0; }
+    .phone-card-info { flex: 1; }
+    .phone-card-title { font-weight: 600; font-size: .65rem; }
+    .phone-card-sub { color: var(--muted); font-size: .55rem; margin-top: 1px; }
+    .phone-card-amount { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .75rem; }
+    .income { color: #4ade80; }
+    .expense { color: var(--coral); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.6rem; font-weight: 800;
+      color: var(--lime); line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: .82rem; color: var(--muted); font-weight: 400; }
+
+    /* ── FEATURES ── */
+    .features { padding: 120px 0; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+      border-radius: var(--r2);
+      overflow: hidden;
+    }
+    .feat-card {
+      background: var(--surface);
+      padding: 36px;
+      transition: background .25s;
+      cursor: default;
+    }
+    .feat-card:hover { background: var(--surface2); }
+    .feat-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+    }
+    .feat-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+    .feat-desc { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .how { padding: 120px 0; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      margin-top: 60px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 30px; left: calc(12.5% + 16px); right: calc(12.5% + 16px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--lime) 0%, var(--cyan) 50%, var(--purple) 100%);
+      opacity: .35;
+    }
+    .step { text-align: center; }
+    .step-num {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.2rem;
+      position: relative; z-index: 1;
+    }
+    .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+    .step-desc { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── REWARDS ── */
+    .rewards { padding: 120px 0; background: var(--surface); }
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 50px;
+    }
+    .reward-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 24px;
+      transition: all .25s;
+    }
+    .reward-card:hover { border-color: rgba(198,241,53,.3); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    .reward-icon { font-size: 2.2rem; margin-bottom: 14px; }
+    .reward-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+    .reward-desc { font-size: .82rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .reward-cost {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(198,241,53,.1); color: var(--lime);
+      border: 1px solid rgba(198,241,53,.2);
+      border-radius: 100px; padding: 4px 10px;
+      font-size: .75rem; font-weight: 700;
+    }
+
+    /* ── DOWNLOAD ── */
+    .download { padding: 120px 0; }
+    .download-inner {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 80px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .download-inner::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 500px; height: 300px;
+      background: radial-gradient(circle, rgba(198,241,53,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .download-sub { font-size: 1.1rem; color: var(--muted); margin: 1rem 0 2.5rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .download-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+    .download-note { font-size: .8rem; color: var(--muted); }
+    .download-note a { color: var(--lime); text-decoration: none; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,.8);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 48px 40px;
+      max-width: 460px; width: 90%;
+      text-align: center;
+      transform: translateY(20px);
+      transition: transform .3s;
+    }
+    .modal-overlay.open .modal { transform: none; }
+    .modal-emoji { font-size: 3.5rem; margin-bottom: 16px; }
+    .modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; margin-bottom: 10px; }
+    .modal-text { color: var(--muted); font-size: .95rem; line-height: 1.7; margin-bottom: 28px; }
+    .modal-steps { text-align: left; background: var(--bg); border-radius: 16px; padding: 20px 24px; margin-bottom: 28px; }
+    .modal-step { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .modal-step:last-child { border-bottom: none; }
+    .modal-step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--lime); color: #07090f;
+      font-weight: 800; font-size: .75rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .modal-step-text { font-size: .87rem; color: var(--text); line-height: 1.5; }
+    .modal-close {
+      background: var(--surface2); color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 100px; padding: 10px 24px;
+      cursor: pointer; font-size: .9rem;
+      transition: all .2s;
+    }
+    .modal-close:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    footer a { color: var(--lime); text-decoration: none; }
+    .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 8px; }
+
+    /* ── ANIMATIONS ── */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .hero-actions { justify-content: center; }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .phone { width: 240px; height: 500px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:nth-child(2) { border-right: none; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .steps::before { display: none; }
+      .download-inner { padding: 48px 24px; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .phone { width: 210px; height: 440px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="emoji">💸</span>
+    <span>FiniAI</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Funciones</a>
+    <a href="#how">¿Cómo funciona?</a>
+    <a href="#rewards">Recompensas</a>
+    <a href="#download">Descargar</a>
+  </div>
+  <a href="#download" class="nav-cta">Descargar gratis</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="tag">✨ Disponible para Android e iOS</div>
+        <h1 class="display">
+          Tus finanzas,<br>
+          <span>convertidas</span><br>
+          en un juego.
+        </h1>
+        <p class="hero-sub">
+          Registra gastos, cumple retos diarios y gana monedas que puedes retirar reales a tu <strong>Nequi</strong>. La única app financiera hecha para Colombia.
+        </p>
+        <div class="hero-actions">
+          <a href="#download" class="btn-primary">
+            <span>⬇</span> Descargar app
+          </a>
+          <a href="#how" class="btn-outline">
+            Ver cómo funciona
+          </a>
+        </div>
+      </div>
+
+      <!-- PHONE MOCKUP -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div class="phone-header-row">
+                <div>
+                  <div class="phone-greeting">¡Buenos días! 👋</div>
+                  <div class="phone-name">Santiago R.</div>
+                </div>
+                <div class="phone-coins">🪙 320 coins</div>
+              </div>
+              <div class="phone-balance">Balance del mes</div>
+              <div class="phone-amount">+$1,637.40</div>
+            </div>
+            <div class="phone-tabs">
+              <div class="phone-tab active"><span class="phone-tab-icon">📊</span>Inicio</div>
+              <div class="phone-tab"><span class="phone-tab-icon">🧠</span>IA</div>
+              <div class="phone-tab"><span class="phone-tab-icon">🔥</span>Retos</div>
+              <div class="phone-tab"><span class="phone-tab-icon">🎁</span>Tienda</div>
+            </div>
+            <div class="phone-content">
+              <div class="phone-card">
+                <div class="phone-card-icon" style="background:rgba(74,222,128,.1)">💰</div>
+                <div class="phone-card-info">
+                  <div class="phone-card-title">Depósito salario</div>
+                  <div class="phone-card-sub">Hoy · Planilla</div>
+                </div>
+                <div class="phone-card-amount income">+$1.850</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-icon" style="background:rgba(255,107,107,.1)">🛒</div>
+                <div class="phone-card-info">
+                  <div class="phone-card-title">Supermercado</div>
+                  <div class="phone-card-sub">Ayer · Compra</div>
+                </div>
+                <div class="phone-card-amount expense">-$89.90</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-icon" style="background:rgba(155,114,248,.1)">🎯</div>
+                <div class="phone-card-info">
+                  <div class="phone-card-title">Reto completado</div>
+                  <div class="phone-card-sub">+150 monedas 🪙</div>
+                </div>
+                <div class="phone-card-amount" style="color:var(--lime)">+150</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-icon" style="background:rgba(245,200,66,.1)">☕</div>
+                <div class="phone-card-info">
+                  <div class="phone-card-title">Café mañanero</div>
+                  <div class="phone-card-sub">Hoy · Café</div>
+                </div>
+                <div class="phone-card-amount expense">-$3.20</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item fade-in">
+        <div class="stat-num">+12K</div>
+        <div class="stat-label">Usuarios activos</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-num">$98M</div>
+        <div class="stat-label">COP ahorrados</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-num">4.8★</div>
+        <div class="stat-label">Calificación</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-num">+5K</div>
+        <div class="stat-label">Retiros a Nequi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="tag fade-in">🚀 Funcionalidades</div>
+    <h2 class="section-title fade-in">Todo lo que necesitas<br>para controlar tu plata</h2>
+    <div class="features-grid fade-in">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(198,241,53,.1)">📊</div>
+        <div class="feat-title">Dashboard Inteligente</div>
+        <div class="feat-desc">Visualiza ingresos y gastos en tiempo real. Gráficas claras de tu balance mensual y categorías de gasto.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(155,114,248,.1)">🤖</div>
+        <div class="feat-title">Consejero IA</div>
+        <div class="feat-desc">Chat con inteligencia artificial que analiza tus finanzas personales y te da consejos a medida para ahorrar y salir de deudas.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(255,107,107,.1)">🔥</div>
+        <div class="feat-title">Retos Diarios</div>
+        <div class="feat-desc">Completa misiones financieras de dificultad Fácil, Medio o Difícil. Gana monedas y sube tu racha de hábitos sanos.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(52,214,200,.1)">👥</div>
+        <div class="feat-title">Retos Comunitarios</div>
+        <div class="feat-desc">Únete a retos grupales con tus amigos. Compite, motívate y compartan metas de ahorro en conjunto.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(245,200,66,.1)">💳</div>
+        <div class="feat-title">Gestión de Deudas</div>
+        <div class="feat-desc">Registra tarjetas y préstamos. La app calcula estrategias de pago (Avalancha o Bola de Nieve) para liberarte antes.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(198,241,53,.12)">🎁</div>
+        <div class="feat-title">Tienda de Recompensas</div>
+        <div class="feat-desc">Canjea tus monedas por asesorías, plantillas financieras PRO o retiros reales en pesos colombianos a tu Nequi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="tag fade-in">⚡ Proceso</div>
+    <h2 class="section-title fade-in">En 4 pasos empiezas<br>a ganar dinero real</h2>
+    <div class="steps">
+      <div class="step fade-in">
+        <div class="step-num" style="background:rgba(198,241,53,.15);color:var(--lime);border:2px solid rgba(198,241,53,.3)">1</div>
+        <div class="step-title">Descarga la app</div>
+        <div class="step-desc">Disponible como APK para Android o PWA para iOS. Instala en segundos, sin cuentas complicadas.</div>
+      </div>
+      <div class="step fade-in">
+        <div class="step-num" style="background:rgba(52,214,200,.15);color:var(--cyan);border:2px solid rgba(52,214,200,.3)">2</div>
+        <div class="step-title">Registra tus finanzas</div>
+        <div class="step-desc">Agrega ingresos, gastos, deudas y metas. La IA analiza todo y te da un diagnóstico financiero personalizado.</div>
+      </div>
+      <div class="step fade-in">
+        <div class="step-num" style="background:rgba(155,114,248,.15);color:var(--purple);border:2px solid rgba(155,114,248,.3)">3</div>
+        <div class="step-title">Completa retos</div>
+        <div class="step-desc">Acepta retos diarios adaptados a tus hábitos. Cada logro te da monedas FiniCoins acumulables.</div>
+      </div>
+      <div class="step fade-in">
+        <div class="step-num" style="background:rgba(245,200,66,.15);color:var(--gold);border:2px solid rgba(245,200,66,.3)">4</div>
+        <div class="step-title">Retira a Nequi</div>
+        <div class="step-desc">Canjea tus FiniCoins por pesos colombianos reales. El retiro llega directo a tu Nequi en horas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section class="rewards" id="rewards">
+  <div class="container">
+    <div class="tag fade-in">🪙 Tienda de recompensas</div>
+    <h2 class="section-title fade-in">Tus monedas valen<br>plata real</h2>
+    <div class="rewards-grid">
+      <div class="reward-card fade-in">
+        <div class="reward-icon">💸</div>
+        <div class="reward-title">Retiro $5.000 COP a Nequi</div>
+        <div class="reward-desc">Transfiere pesos reales directamente a tu celular Nequi registrado.</div>
+        <div class="reward-cost">🪙 10.000 coins</div>
+      </div>
+      <div class="reward-card fade-in">
+        <div class="reward-icon">💰</div>
+        <div class="reward-title">Retiro $25.000 COP a Nequi</div>
+        <div class="reward-desc">Bono de retiro intermedio. Recibe $25.000 COP en tu cuenta Nequi autorizada en 12h.</div>
+        <div class="reward-cost">🪙 42.000 coins</div>
+      </div>
+      <div class="reward-card fade-in">
+        <div class="reward-icon">📞</div>
+        <div class="reward-title">Asesoría Financiera 30 min</div>
+        <div class="reward-desc">Videollamada privada con un asesor certificado para armar tu plan de deudas.</div>
+        <div class="reward-cost">🪙 8.000 coins</div>
+      </div>
+      <div class="reward-card fade-in">
+        <div class="reward-icon">📊</div>
+        <div class="reward-title">Plantilla Excel PRO</div>
+        <div class="reward-desc">Presupuesto colombiano con simulador de amortización y estrategia Avalancha.</div>
+        <div class="reward-cost">🪙 1.500 coins</div>
+      </div>
+      <div class="reward-card fade-in">
+        <div class="reward-icon">🧾</div>
+        <div class="reward-title">Guía Declaración de Renta</div>
+        <div class="reward-desc">PDF interactivo con topes DIAN, exenciones y tips de ahorro tributario 2026.</div>
+        <div class="reward-cost">🪙 2.000 coins</div>
+      </div>
+      <div class="reward-card fade-in">
+        <div class="reward-icon">⭐</div>
+        <div class="reward-title">Insignia VIP "Patrón de Oro"</div>
+        <div class="reward-desc">Insignia dorada que te da estatus de líder en todos los retos comunitarios.</div>
+        <div class="reward-cost">🪙 600 coins</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="download" id="download">
+  <div class="container">
+    <div class="download-inner fade-in">
+      <div class="tag" style="margin:0 auto 1.2rem">📲 Descarga gratuita</div>
+      <h2 class="section-title">Empieza hoy.<br>Es gratis.</h2>
+      <p class="download-sub">
+        Descarga directamente el APK para Android, o instala la PWA en iPhone sin pasar por ninguna tienda.
+      </p>
+      <div class="download-btns">
+        <a href="#" class="btn-store" onclick="openModal('android'); return false;">
+          <div class="btn-store-icon">🤖</div>
+          <div class="btn-store-text">
+            <span class="btn-store-label">Descargar APK</span>
+            <span class="btn-store-name">Android</span>
+          </div>
+        </a>
+        <a href="#" class="btn-store" onclick="openModal('ios'); return false;">
+          <div class="btn-store-icon">🍎</div>
+          <div class="btn-store-text">
+            <span class="btn-store-label">Instalar como PWA</span>
+            <span class="btn-store-name">iPhone / iOS</span>
+          </div>
+        </a>
+        <a href="#" class="btn-store" onclick="openModal('web'); return false;">
+          <div class="btn-store-icon">🌐</div>
+          <div class="btn-store-text">
+            <span class="btn-store-label">Abrir en navegador</span>
+            <span class="btn-store-name">Web App</span>
+          </div>
+        </a>
+      </div>
+      <div class="download-note">
+        100% gratuita · Sin publicidad · Datos protegidos con Firebase 🔒
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">💸 FiniAI</div>
+  <p>Finanzas Diarias y Retos · Hecho con ❤️ para Colombia</p>
+  <p style="margin-top:8px">
+    <a href="https://github.com/tu-usuario/fini-ai" target="_blank">GitHub</a> ·
+    <a href="mailto:hola@finiai.app">Contacto</a>
+  </p>
+</footer>
+
+<!-- MODAL ANDROID -->
+<div class="modal-overlay" id="modal-android">
+  <div class="modal">
+    <div class="modal-emoji">🤖</div>
+    <div class="modal-title">Instalar en Android</div>
+    <div class="modal-text">Descarga el APK directamente. Solo necesitas activar la instalación de fuentes externas una vez.</div>
+    <div class="modal-steps">
+      <div class="modal-step">
+        <div class="modal-step-num">1</div>
+        <div class="modal-step-text">Toca el botón <strong>"Descargar APK"</strong> de abajo. El archivo se guarda en tu carpeta de Descargas.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">2</div>
+        <div class="modal-step-text">Abre el archivo <strong>FiniAI.apk</strong> desde el administrador de archivos o la barra de notificaciones.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">3</div>
+        <div class="modal-step-text">Si te pide permiso para instalar apps externas, ve a <strong>Ajustes → Seguridad → Instalar apps desconocidas</strong> y actívalo para tu navegador.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">4</div>
+        <div class="modal-step-text">Toca <strong>Instalar</strong> y en segundos tendrás el ícono de FiniAI en tu pantalla. ¡Listo! 🎉</div>
+      </div>
+    </div>
+    <a href="https://github.com/tu-usuario/fini-ai/releases/latest/download/FiniAI.apk" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:12px">
+      ⬇ Descargar APK
+    </a>
+    <button class="modal-close" onclick="closeModal('android')">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL IOS -->
+<div class="modal-overlay" id="modal-ios">
+  <div class="modal">
+    <div class="modal-emoji">🍎</div>
+    <div class="modal-title">Instalar en iPhone</div>
+    <div class="modal-text">FiniAI funciona como PWA en iOS. Se instala desde Safari en segundos y funciona igual que una app nativa, sin App Store.</div>
+    <div class="modal-steps">
+      <div class="modal-step">
+        <div class="modal-step-num">1</div>
+        <div class="modal-step-text">Abre esta página en <strong>Safari</strong> (el browser nativo del iPhone, no Chrome ni Firefox).</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">2</div>
+        <div class="modal-step-text">Toca el botón de compartir <strong>□↑</strong> en la barra inferior de Safari.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">3</div>
+        <div class="modal-step-text">Desliza hacia abajo y elige <strong>"Agregar a pantalla de inicio"</strong>.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">4</div>
+        <div class="modal-step-text">Toca <strong>Agregar</strong> en la esquina superior derecha. El ícono de FiniAI aparecerá en tu home. ✅</div>
+      </div>
+    </div>
+    <a href="https://tu-usuario.github.io/fini-ai/" target="_blank" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:12px">
+      🌐 Abrir FiniAI en Safari
+    </a>
+    <button class="modal-close" onclick="closeModal('ios')">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL WEB -->
+<div class="modal-overlay" id="modal-web">
+  <div class="modal">
+    <div class="modal-emoji">🌐</div>
+    <div class="modal-title">Versión Web App</div>
+    <div class="modal-text">Accede a FiniAI directamente desde cualquier navegador. No necesitas descargar nada.</div>
+    <div class="modal-steps">
+      <div class="modal-step">
+        <div class="modal-step-num">1</div>
+        <div class="modal-step-text">Toca el botón <strong>"Abrir App"</strong> de abajo.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">2</div>
+        <div class="modal-step-text">Inicia sesión con Google para sincronizar tu data en todos tus dispositivos.</div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">3</div>
+        <div class="modal-step-text">Opcionalmente, guarda el sitio en favoritos para acceder rápido siempre.</div>
+      </div>
+    </div>
+    <a href="https://tu-usuario.github.io/fini-ai/app" target="_blank" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:12px">
+      🚀 Abrir App Web
+    </a>
+    <button class="modal-close" onclick="closeModal('web')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // ── MODAL ──
+  function openModal(type) {
+    document.getElementById('modal-' + type).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(type) {
+    document.getElementById('modal-' + type).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) {
+        el.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  // ── SCROLL ANIMATIONS ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── STAGGER CHILDREN ──
+  document.querySelectorAll('.features-grid, .steps, .rewards-grid, .stats-grid').forEach(grid => {
+    grid.querySelectorAll('.fade-in, .feat-card, .step, .reward-card, .stat-item').forEach((el, i) => {
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+  });
+</script>
+</body>
+</html>
